@@ -35,7 +35,6 @@
   .screen{position:fixed;inset:0;display:none;align-items:center;justify-content:center;
     background:radial-gradient(ellipse at center,rgba(10,14,40,.72),rgba(3,4,10,.92));z-index:5;padding:20px;box-sizing:border-box}
   .screen.on{display:flex}
-  .card{max-width:620px;width:100%;text-align:center}
   h2{font-family:Arial,sans-serif;font-weight:800;font-size:clamp(30px,6vw,52px);margin:0 0 6px;letter-spacing:.1em}
   .sub{color:var(--dim);letter-spacing:.35em;font-size:13px;margin:10px 0 26px;text-transform:uppercase}
   .controls{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;text-align:left;margin:0 auto 26px;max-width:460px;font-size:16px}
@@ -60,20 +59,45 @@
   body.touch .mob{display:grid}
 
   body:has(#menu.on) #banner{visibility:hidden}
-  #menu{background:none;gap:clamp(14px,4vh,48px);padding-top:84px;overflow-y:auto;
-    align-content:safe center;justify-content:center;touch-action:pan-y}
-  #menu.on{display:grid;grid-template-columns:minmax(0,640px) minmax(0,300px)}
-  .menu-main{display:grid;justify-items:center;gap:clamp(14px,4vh,48px);min-width:0}
-  #menuLeaderboard{box-sizing:border-box;width:100%;padding:16px;background:#080e24e8;
-    border:1px solid #789bc578;border-radius:14px}
-  #menuLeaderboard h2{font-size:clamp(12px,2vw,19px);color:var(--cyan);margin:0 0 8px}
+  #menu{background:none;padding:clamp(76px,10vh,110px) 4vw 4vh;overflow-y:auto;
+    align-content:safe center;justify-content:center;touch-action:pan-y;
+    gap:clamp(22px,6vh,72px) clamp(24px,7vw,130px)}
+  #menu.on{display:grid;grid-template-columns:minmax(0,570px) minmax(320px,380px)}
+  .menu-main{display:grid;justify-items:center;gap:clamp(26px,5vh,54px);min-width:0}
+  #menuLeaderboard,dialog,.card{
+    background:linear-gradient(125deg,#172048eb,#100f2ef5 50%,#100b28ed);
+    border:1px solid #839afa66;border-radius:14px;box-shadow:0 18px 56px #03041c66,inset 0 1px #ffffff12;
+    backdrop-filter:blur(16px);box-sizing:border-box}
+  #menuLeaderboard{width:100%;padding:0 22px 12px}
+  #menuLeaderboard::before,dialog::before,.card::before{content:"";display:block;
+    height:2px;background:linear-gradient(90deg,transparent,#4fefff,#ae89ff,#ff56c1,transparent)}
+  #menuLeaderboard h2{display:flex;align-items:center;gap:12px;font:bold italic 18px Arial;
+    letter-spacing:.055em;margin:20px 0;color:white}
+  #menuLeaderboard h2 svg{color:#ffe088;width:22px;height:22px}
+  #menuLeaderboardStatus{font-size:13px;color:#bdcbed;text-align:center;margin:12px 0 2px}
   #menuLeaderboardStatus:empty{display:none}
-  #menuLeaderboard td{overflow-wrap:anywhere}
+  .scores{width:100%;border-collapse:collapse;text-align:left;font:600 14px monospace}
+  .scores th{color:#98accf;font:700 10px Arial;letter-spacing:.12em;text-transform:uppercase;padding-bottom:10px}
+  .scores td{border-top:1px solid #819eee26;height:clamp(26px,4vh,38px);overflow-wrap:anywhere}
+  .scores :is(th,td){padding-inline:3px}
+  .scores :is(th,td):first-child{width:10%;text-align:center;padding-right:10px;color:#98accf}
+  .scores :is(th,td):nth-child(n+3){text-align:right}
+  .scores td:not(:nth-child(2)){white-space:nowrap}
+  .scores td:nth-child(3){color:var(--cyan)}
+  .scores td:last-child{color:#c7baff}
+  .scores tr:nth-child(1) td:first-child{color:#ffdc76}
+  .scores tr:nth-child(2) td:first-child{color:#deecff}
+  .scores tr:nth-child(3) td:first-child{color:#ffac86}
+  .scores .vacant td:not(:first-child){color:#68759b;font-weight:400}
   #menu header{position:absolute;display:flex;align-items:center}
   #menu header{top:clamp(16px,4vh,44px);left:4%;right:4%;gap:12px}
-  #menu footer{grid-column:1/-1;justify-self:center;display:grid;grid-template-columns:auto repeat(4,1fr);align-items:center;
-    gap:7px 18px;color:#bac5e0;font:600 12px Arial;letter-spacing:1px}
-  #menu footer b{text-align:left;color:var(--cyan)}
+  #menu footer{grid-column:1/-1;justify-self:center;display:grid;grid-template-columns:auto repeat(4,auto);
+    align-items:center;justify-items:center;gap:8px clamp(16px,4vw,58px);color:#b4c6ec;
+    font:700 10px Arial;letter-spacing:1.6px;padding:16px 5vw;
+    background:linear-gradient(90deg,transparent,#060923ed 12% 88%,transparent)}
+  #menu footer b{justify-self:start;color:var(--cyan)}
+  #menu footer b:last-of-type{color:#ff90d9}
+  #menu footer kbd{margin:0;box-shadow:0 2px #485079;font:600 11px monospace;letter-spacing:.06em}
   #help{width:min(760px,94vw)}
   .guides{display:grid;grid-template-columns:1fr 1fr;gap:20px}
   .guides h3{font:700 13px Arial;letter-spacing:2px;margin:0 0 16px}
@@ -97,51 +121,78 @@
   #mute[aria-pressed=true] .waves,#mute[aria-pressed=false] .cross{display:none}
   h1{margin:0;width:min(100%,58vh,640px)}
   h1 svg{display:block;overflow:visible;width:100%}
-  .actions{display:grid;gap:14px;width:min(304px,100%)}
-  #startBtn{min-height:60px;background:linear-gradient(#8fffff,#2be5fa);color:#021127;font-size:17px;letter-spacing:3px;
-    box-shadow:0 0 26px #09edff66,inset 0 2px #fff9}
-  #startBtn:hover{box-shadow:0 0 40px #09edffaa;filter:brightness(1.15)}
-  .actions .secondary{min-height:50px;font-size:13px}
-  dialog{width:min(420px,82vw);box-sizing:border-box;padding:30px;background:linear-gradient(155deg,#151937,#07091b);
-    border:1px solid #789bc578;color:#edfaff;border-radius:14px;box-shadow:0 18px 90px #000a;text-align:center;touch-action:pan-y}
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:14px;width:min(410px,100%)}
+  #startBtn{grid-column:1/-1;min-height:62px;font:bold italic 20px Arial;letter-spacing:2.5px}
+  button:not(.secondary,.ghost){background:linear-gradient(165deg,#9fffff,#25ddfc);color:#031534;
+    box-shadow:0 0 28px #09edff55,inset 0 2px #fff9,inset 0 -3px #047cae66}
+  button:not(.secondary,.ghost):hover{box-shadow:0 0 36px #09edff99;filter:brightness(1.12)}
+  button:focus-visible{outline:2px solid white;outline-offset:4px}
+  .actions .secondary{min-height:50px;font-size:12px;letter-spacing:1.4px;padding:0 8px;background:#0d102eef}
+  .actions .secondary svg{color:var(--cyan)}
+  dialog,.card{width:min(420px,92vw);padding:0 28px 28px;color:#edfaff;text-align:center;
+    max-height:92dvh;overflow:auto;touch-action:pan-y}
+  dialog::before,.card::before{margin-bottom:25px}
+  dialog h2,.card h2{font:bold italic clamp(23px,3vw,30px) Arial;letter-spacing:.07em;
+    color:#f5fbff;text-shadow:0 0 18px #45dfff77;margin:0 0 22px}
+  .card .sub{letter-spacing:.14em;color:#bccbea;font-size:12px;margin-bottom:20px}
+  .card button,dialog button{width:100%}
+  .card button.ghost,.card button.secondary{margin:10px 0 0}
+  .card .hint{color:#b1c5e4;margin:10px 0}
+  #overScore{font:bold 38px monospace;color:var(--cyan)}
+  #overBest{font-size:13px;letter-spacing:.1em}
+  .guides section{padding:16px;background:#04091e66;border-radius:8px}
+  .guides h3{color:#ff93dc}
+  #helpBack{width:min(220px,100%)}
+  #callsignHint{margin:0 auto 14px}
   dialog::backdrop{background:#030417bb;backdrop-filter:blur(7px)}
-  dialog h2{font-size:23px;margin-bottom:26px}
   dialog label{display:flex;justify-content:space-between;font-size:16px;font-weight:600}
   output{color:var(--cyan);font-family:monospace}
   input{width:100%;margin:10px 0 22px;accent-color:var(--cyan);cursor:pointer;height:24px}
   #soundToggle{font-size:11px;margin-bottom:24px}
   dialog .controls{font-size:14px;gap:10px 14px;margin-bottom:12px}
   dialog .hint{color:#bdc7dc;margin-bottom:20px}
-  #pause .secondary,#over .secondary{display:flex;margin:16px auto 0}
   #leaderboard{max-height:90dvh;overflow:auto}
   #leaderboard h2{margin-bottom:14px}
-  .scores{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
-  .scores th,.scores td{padding:5px 4px;border-bottom:1px solid #789bc536}
-  .scores :is(th,td):nth-child(n+3){text-align:right}
   .leaderboard-status{min-height:1.2em;color:var(--dim);font-size:14px}
   #scoreForm{margin:16px 0}
   #callsign{box-sizing:border-box;height:40px;margin:6px 0 10px;padding:6px 10px;
     background:#080e24;color:var(--ink);border:1px solid #789bc578;border-radius:6px;
     font:inherit;cursor:text;user-select:text;-webkit-user-select:text}
-  #over .secondary{display:inline-flex;margin:10px 4px 0}
   @media(pointer:coarse){.controls.mob{display:grid}}
-  @media(max-width:740px),(max-height:560px){
-
-    dialog{width:94vw;padding:20px}#menu header{gap:8px}
+  @media(max-width:920px){
+    .actions{grid-template-columns:1fr;gap:9px;width:min(280px,100%)}
+    #menu{column-gap:4vw}
+    #menu.on{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    #menuLeaderboard{padding:0 12px 10px}
+    #menuLeaderboard h2{font-size:15px;gap:8px}
+    #menu footer{column-gap:3vw;letter-spacing:.06em;padding-inline:0}
+    .scores{font-size:12px}
   }
-  @media(max-height:560px){
-    h1{width:min(100%,62vh,calc((100vh - 202px)*2.25))}#menu{gap:3vh;padding-top:68px}.actions{gap:8px;width:min(235px,100%)}
-    #startBtn,.actions .secondary{min-height:38px;font-size:12px}
-  }
-  @media(max-width:600px){
-    #menu{padding-inline:10px;gap:10px}
-    #menu.on{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
-    #menuLeaderboard{padding:8px}
+  @media(max-width:640px){
+    #menu{padding-inline:10px;gap:24px 12px}
+    #menu.on{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+    #menuLeaderboard{padding-inline:7px}
+    #menuLeaderboard h2{font-size:12px;line-height:1.25;margin:12px 0}
     #menuLeaderboard .scores,#menuLeaderboardStatus{font-size:11px}
-    #menuLeaderboard .scores :is(th,td){padding:4px 2px}
-    .menu-main button{gap:5px;padding-inline:6px;font-size:11px;letter-spacing:1px}
-    .menu-main #startBtn{font-size:12px;letter-spacing:1px}
+    #menuLeaderboard .scores :is(th,td){padding-inline:1px}
+    #menuLeaderboard th{font-size:8px;letter-spacing:.03em}
+    #menu footer{font-size:9px;column-gap:1vw;max-width:100%;letter-spacing:0}
+    #menu footer kbd{font-size:9px;padding:3px;letter-spacing:0;text-align:center}
+    .menu-main .actions button{gap:5px;padding-inline:4px;font-size:11px;letter-spacing:.06em;min-height:44px}
+    #menu #startBtn{font-size:12px;letter-spacing:.05em}
+    #menuLeaderboard .scores :is(th,td):last-child{padding-left:5px}
+    #menuLeaderboard .scores :is(th,td):first-child{width:15px}
     .menu-main button svg{width:14px;height:14px}
+    dialog,.card{padding:0 16px 18px}
+  }
+  @media(max-height:600px){
+    #menu{padding-block:68px 12px;row-gap:12px}
+    .menu-main{gap:16px}
+    h1{width:min(100%,53vh)}
+    #menuLeaderboard h2{margin:9px 0}
+    #menuLeaderboard td{height:19px;font-size:11px}
+    .actions{gap:7px}
+    #startBtn,.actions .secondary{min-height:38px;font-size:12px}
   }
   body:not(.gamepad) .padOnly,
   body.gamepad .keyboardOnly{display:none}
@@ -239,12 +290,17 @@
     </div>
   </div>
   <aside id="menuLeaderboard" aria-labelledby="menuLeaderboardTitle">
-    <h2 id="menuLeaderboardTitle">GLOBAL LEADERBOARD</h2>
-    <p class="leaderboard-status" id="menuLeaderboardStatus" role="status">Loading scores…</p>
+    <h2 id="menuLeaderboardTitle">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round">
+        <path d="M3 18V7L8 12L12 4L16 12L21 7V18ZM4 21H20"/>
+      </svg>
+      GLOBAL LEADERBOARD
+    </h2>
     <table class="scores" id="menuLeaderboardTable" hidden aria-label="Top 10 global scores">
       <thead><tr><th scope="col">#</th><th scope="col">Callsign</th><th scope="col">Score</th><th scope="col">Wave</th></tr></thead>
       <tbody id="menuLeaderboardRows"></tbody>
     </table>
+    <p class="leaderboard-status" id="menuLeaderboardStatus" role="status">Loading scores…</p>
   </aside>
   <footer>
     <span></span><span>MOVE</span><span>AIM &amp; FIRE</span><span>DASH</span><span>BOMB</span>
@@ -787,6 +843,16 @@ function showScores(scores, message, board = 'leaderboard') {
     }
     return row;
   });
+  if (board === 'menuLeaderboard') {
+    while (rows.length < 10) {
+      const row = document.createElement('tr');
+      row.className = 'vacant';
+      row.setAttribute('aria-hidden', 'true');
+      for (const value of [rows.length + 1, '—', '—', '—']) row.insertCell().textContent = value;
+      rows.push(row);
+    }
+    if (!scores.length && !message) message = 'Be the first to post a score.';
+  }
   $(board + 'Rows').replaceChildren(...rows);
   $(board + 'Table').hidden = rows.length === 0;
   $(board + 'Status').textContent = message || (rows.length ? '' : 'No scores yet.');
@@ -802,6 +868,7 @@ async function leaderboardRequest(options) {
   return scores;
 }
 
+showScores([], 'Loading scores…', 'menuLeaderboard');
 let menuLeaderboardRequest = 0;
 async function refreshMenuLeaderboard() {
   const request = ++menuLeaderboardRequest;
