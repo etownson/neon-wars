@@ -55,15 +55,26 @@
   #tbomb{right:18px;top:96px;color:var(--pink)}
   #tdash{right:92px;top:96px;color:var(--cyan)}
   #tpause{left:50%;transform:translateX(-50%);top:62px;width:40px;height:40px;color:var(--dim);font-size:14px}
-  body.touch .desk{display:none}
+
   .mob{display:none}
-  body.touch .mob{display:grid} body.touch #menu footer{display:none}
+  body.touch .mob{display:grid}
 
   body:has(#menu.on) #banner{visibility:hidden}
-  #menu{background:none;flex-direction:column;gap:clamp(22px,6vh,65px)}
-  #menu header, #menu footer{position:absolute;display:flex;align-items:center}
+  #menu{background:none;flex-direction:column;gap:clamp(14px,4vh,48px);padding-top:84px;overflow-y:auto;justify-content:safe center;touch-action:pan-y}
+  #menu header{position:absolute;display:flex;align-items:center}
   #menu header{top:clamp(16px,4vh,44px);left:4%;right:4%;gap:12px}
-  #menu footer{bottom:5%;gap:clamp(16px,3vw,50px);color:#bac5e0;font:600 12px Arial;letter-spacing:1.5px}
+  #menu>*{flex-shrink:0}
+  #menu footer{display:grid;grid-template-columns:auto repeat(4,1fr);align-items:center;
+    gap:7px 18px;color:#bac5e0;font:600 12px Arial;letter-spacing:1px}
+  #menu footer b{text-align:left;color:var(--cyan)}
+  #help{width:min(760px,94vw)}
+  .guides{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  .guides h3{font:700 13px Arial;letter-spacing:2px;margin:0 0 16px}
+  @media(max-width:720px){
+    .guides{grid-template-columns:1fr}
+    #menu footer{font-size:10px;letter-spacing:0;gap:6px}
+    #menu footer kbd{font-size:10px;padding:4px}
+  }
   kbd{display:inline-block;color:#e9faff;font:bold 12px monospace;padding:5px 8px;border:1px solid #8db1e459;
     background:#111329;border-radius:4px;margin-right:6px}
   .record{margin-right:auto;display:grid;grid-template-columns:auto auto;gap:3px 13px;align-items:center;font:bold 19px monospace;letter-spacing:2px}
@@ -77,7 +88,7 @@
   button svg{width:18px;height:18px;flex:none}
   #mute{padding:0;width:42px}
   #mute[aria-pressed=true] .waves,#mute[aria-pressed=false] .cross{display:none}
-  h1{margin:0;width:min(90vw,76vh,740px)}
+  h1{margin:0;width:min(90vw,58vh,740px)}
   h1 svg{display:block;overflow:visible;width:100%}
   .actions{display:grid;gap:14px;width:min(304px,78vw)}
   #startBtn{min-height:60px;background:linear-gradient(#8fffff,#2be5fa);color:#021127;font-size:17px;letter-spacing:3px;
@@ -95,21 +106,17 @@
   dialog .controls{font-size:14px;gap:10px 14px;margin-bottom:12px}
   dialog .hint{color:#bdc7dc;margin-bottom:20px}
   #pause .secondary,#over .secondary{display:flex;margin:16px auto 0}
-  @media(pointer:coarse){.desk,#menu footer{display:none}.controls.mob{display:grid}}
+  @media(pointer:coarse){.controls.mob{display:grid}}
   @media(max-width:740px),(max-height:560px){
-    #menu footer{display:none}
+
     dialog{width:94vw;padding:20px}#menu header{gap:8px}
   }
   @media(max-height:560px){
-    h1{width:min(62vh,calc((100vh - 202px)*2.25))}#menu{gap:3vh;padding-top:48px}.actions{gap:8px;width:235px}
+    h1{width:min(62vh,calc((100vh - 202px)*2.25))}#menu{gap:3vh;padding-top:68px}.actions{gap:8px;width:235px}
     #startBtn,.actions .secondary{min-height:38px;font-size:12px}
   }
   body:not(.gamepad) .padOnly,
-  body.gamepad .keyboardOnly,
-  body.gamepad #help .desk,
-  body.gamepad #help .mob,
-  body.gamepad #menu footer.keyboardOnly{display:none}
-  body:not(.gamepad) #menu footer.padOnly{display:none}
+  body.gamepad .keyboardOnly{display:none}
   .padKey{display:inline-grid;place-items:center;vertical-align:middle;box-sizing:border-box;
     background:#10152a;color:#e6eeff;border:1.5px solid currentColor;border-radius:5px;
     padding:0 5px;height:22px;font:bold 11px Arial,sans-serif;letter-spacing:.04em}
@@ -124,8 +131,8 @@
     border:2px solid currentColor;border-radius:50%}
   .playstation .padKey[data-key="menu"]{width:auto;border-radius:12px;padding:0 7px;font-size:10px}
   #menu footer .padKey{margin-right:4px}
-  #help .controls.padOnly{align-items:center}
-  #help .hint.padOnly{line-height:2}
+  #help .controls{align-items:center}
+  #help .navigation{line-height:2}
   body.gamepad #menu footer kbd{color:var(--cyan)}
 </style>
 </head>
@@ -201,8 +208,11 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7H7M13 7H22M2 17H12M18 17H22"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg><span>SETTINGS</span>
     </button>
   </div>
-  <footer class="padOnly"><span><kbd>L STICK</kbd> MOVE</span><span><kbd>R STICK</kbd> AIM &amp; FIRE</span><span><span class="padKey" data-key="accept"></span> DASH</span><span><span class="padKey" data-key="back"></span> / <span class="padKey" data-key="rb"></span> BOMB</span></footer>
-  <footer class="keyboardOnly"><span><kbd>WASD</kbd> MOVE</span><span><kbd>MOUSE</kbd> AIM &amp; FIRE</span><span><kbd>SPACE</kbd> DASH</span><span><kbd>Q</kbd> BOMB</span></footer>
+  <footer>
+    <span></span><span>MOVE</span><span>AIM &amp; FIRE</span><span>DASH</span><span>BOMB</span>
+    <b>KEYBOARD</b><kbd>WASD</kbd><kbd>MOUSE / ARROWS</kbd><kbd>SPACE</kbd><kbd>Q</kbd>
+    <b>CONTROLLER</b><kbd>L STICK</kbd><kbd>R STICK</kbd><span><span class="padKey" data-key="accept"></span></span><span><span class="padKey" data-key="back"></span></span>
+  </footer>
 </div>
 <dialog id="settings">
   <h2>SETTINGS</h2>
@@ -215,20 +225,23 @@
 </dialog>
 <dialog id="help">
     <h2>HOW TO PLAY</h2>
-    <div class="controls desk">
+    <div class="guides">
+    <section><h3>KEYBOARD &amp; MOUSE</h3><div class="controls">
       <b>Move</b><span>W A S D</span>
       <b>Aim + fire</b><span>Mouse (hold left button) — or arrow keys</span>
       <b>Dash</b><span>Space / Shift — brief invulnerability</span>
-      <b>Bomb</b><span>Q / right-click — clears the screen</span>
-      <b>Other</b><span>F auto-fire · P pause · M mute</span>
+      <b>Bomb</b><span>Q / E / right-click — clears the screen</span>
+      <b>Other</b><span>F auto-fire · P or Esc pause · M mute</span>
     </div>
-    <div class="controls padOnly">
+    </section>
+    <section><h3>CONTROLLER</h3><div class="controls">
       <b>Move</b><span>Left stick</span>
       <b>Aim + fire</b><span>Right stick</span>
       <b>Dash</b><span><span class="padKey" data-key="accept"></span> <span class="padKey" data-key="lb"></span> <span class="padKey" data-key="lt"></span> — brief invulnerability</span>
       <b>Bomb</b><span><span class="padKey" data-key="back"></span> <span class="padKey" data-key="rb"></span> — clears the screen</span>
       <b>Pause</b><span class="padKey" data-key="menu"></span>
     </div>
+    </section></div>
     <div class="controls mob">
       <b>Move</b><span>Left thumb anywhere on the left half</span>
       <b>Aim + fire</b><span>Right thumb anywhere on the right half</span>
@@ -238,7 +251,7 @@
     <div class="hint">Collect the glowing shards enemies drop to raise your multiplier — getting hit halves it.<br>
       Boss every 5th wave. Power-ups: <span style="color:#ffe14d">S</span> spread · <span style="color:#ff6b3d">R</span> rapid ·
       <span style="color:#5ef2ff">O</span> shield · <span style="color:#ff4dd2">B</span> bomb · <span style="color:#3dff9a">+</span> extra ship</div>
-    <div class="hint padOnly">Controller menus use the D-pad or left stick. <span class="padKey" data-key="accept"></span> selects, <span class="padKey" data-key="back"></span> goes back, and left/right adjusts volume.</div>
+    <div class="hint navigation">Controller menus use the D-pad or left stick. <span class="padKey" data-key="accept"></span> selects, <span class="padKey" data-key="back"></span> goes back, and left/right adjusts volume.</div>
     <form method="dialog"><button id="helpBack">BACK</button></form>
 </dialog>
 
@@ -493,6 +506,7 @@ const padLabels = {
 let activePadIndex = -1;
 let activePadId = null;
 
+updatePadIcons('');
 function updatePadIcons(id) {
   // Browsers may identify Sony devices by their USB vendor ID alone.
   const sony = /playstation|dual[ -]?(shock|sense)|sony|054c|\bps[345]\b|^wireless controller$/i.test(id);
