@@ -60,10 +60,10 @@
 
   body:has(#menu.on) #banner{visibility:hidden}
   #menu{background:none;padding:clamp(76px,10vh,110px) 4vw 4vh;overflow-y:auto;
-    align-content:safe center;justify-content:center;touch-action:pan-y;
-    gap:clamp(22px,6vh,72px) clamp(24px,7vw,130px)}
-  #menu.on{display:grid;grid-template-columns:minmax(0,570px) minmax(320px,380px)}
-  .menu-main{display:grid;justify-items:center;gap:clamp(26px,5vh,54px);min-width:0}
+    align-content:safe center;justify-content:center;touch-action:pan-y;scrollbar-gutter:stable both-edges;
+    gap:clamp(22px,6vh,72px) 2vw}
+  #menu.on{display:grid;grid-template-columns:minmax(0,1fr) min(40vw,570px) minmax(0,1fr)}
+  .menu-main{grid-column:2;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:clamp(26px,5vh,54px);min-width:0}
   #menuLeaderboard,dialog,.card{
     background:linear-gradient(125deg,#172048eb,#100f2ef5 50%,#100b28ed);
     border:1px solid #839afa66;border-radius:14px;box-shadow:0 18px 56px #03041c66,inset 0 1px #ffffff12;
@@ -159,18 +159,22 @@
     background:#080e24;color:var(--ink);border:1px solid #789bc578;border-radius:6px;
     font:inherit;cursor:text;user-select:text;-webkit-user-select:text}
   @media(pointer:coarse){.controls.mob{display:grid}}
-  @media(max-width:920px){
-    .actions{grid-template-columns:1fr;gap:9px;width:min(280px,100%)}
-    #menu{column-gap:4vw}
-    #menu.on{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  @media(max-width:1280px){
+    #menu{padding-inline:2vw}
     #menuLeaderboard{padding:0 12px 10px}
     #menuLeaderboard h2{font-size:15px;gap:8px}
+    #menuLeaderboard .scores{font-size:12px}
+  }
+  @media(max-width:920px){
+    .actions{grid-template-columns:1fr;gap:9px;width:min(280px,100%)}
+    #menu.on{grid-template-columns:minmax(0,480px)}
+    .menu-main{grid-column:1}
+    #menuLeaderboard{max-width:380px;justify-self:center}
     #menu footer{column-gap:3vw;letter-spacing:.06em;padding-inline:0}
     .scores{font-size:12px}
   }
   @media(max-width:640px){
     #menu{padding-inline:10px;gap:24px 12px}
-    #menu.on{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
     #menuLeaderboard{padding-inline:7px}
     #menuLeaderboard h2{font-size:12px;line-height:1.25;margin:12px 0}
     #menuLeaderboard .scores,#menuLeaderboardStatus{font-size:11px}
