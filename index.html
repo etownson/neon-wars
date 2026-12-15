@@ -60,11 +60,18 @@
   body.touch .mob{display:grid}
 
   body:has(#menu.on) #banner{visibility:hidden}
-  #menu{background:none;flex-direction:column;gap:clamp(14px,4vh,48px);padding-top:84px;overflow-y:auto;justify-content:safe center;touch-action:pan-y}
+  #menu{background:none;gap:clamp(14px,4vh,48px);padding-top:84px;overflow-y:auto;
+    align-content:safe center;justify-content:center;touch-action:pan-y}
+  #menu.on{display:grid;grid-template-columns:minmax(0,640px) minmax(0,300px)}
+  .menu-main{display:grid;justify-items:center;gap:clamp(14px,4vh,48px);min-width:0}
+  #menuLeaderboard{box-sizing:border-box;width:100%;padding:16px;background:#080e24e8;
+    border:1px solid #789bc578;border-radius:14px}
+  #menuLeaderboard h2{font-size:clamp(12px,2vw,19px);color:var(--cyan);margin:0 0 8px}
+  #menuLeaderboardStatus:empty{display:none}
+  #menuLeaderboard td{overflow-wrap:anywhere}
   #menu header{position:absolute;display:flex;align-items:center}
   #menu header{top:clamp(16px,4vh,44px);left:4%;right:4%;gap:12px}
-  #menu>*{flex-shrink:0}
-  #menu footer{display:grid;grid-template-columns:auto repeat(4,1fr);align-items:center;
+  #menu footer{grid-column:1/-1;justify-self:center;display:grid;grid-template-columns:auto repeat(4,1fr);align-items:center;
     gap:7px 18px;color:#bac5e0;font:600 12px Arial;letter-spacing:1px}
   #menu footer b{text-align:left;color:var(--cyan)}
   #help{width:min(760px,94vw)}
@@ -88,9 +95,9 @@
   button svg{width:18px;height:18px;flex:none}
   #mute{padding:0;width:42px}
   #mute[aria-pressed=true] .waves,#mute[aria-pressed=false] .cross{display:none}
-  h1{margin:0;width:min(90vw,58vh,740px)}
+  h1{margin:0;width:min(100%,58vh,640px)}
   h1 svg{display:block;overflow:visible;width:100%}
-  .actions{display:grid;gap:14px;width:min(304px,78vw)}
+  .actions{display:grid;gap:14px;width:min(304px,100%)}
   #startBtn{min-height:60px;background:linear-gradient(#8fffff,#2be5fa);color:#021127;font-size:17px;letter-spacing:3px;
     box-shadow:0 0 26px #09edff66,inset 0 2px #fff9}
   #startBtn:hover{box-shadow:0 0 40px #09edffaa;filter:brightness(1.15)}
@@ -108,10 +115,10 @@
   #pause .secondary,#over .secondary{display:flex;margin:16px auto 0}
   #leaderboard{max-height:90dvh;overflow:auto}
   #leaderboard h2{margin-bottom:14px}
-  #leaderboard table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
-  #leaderboard th,#leaderboard td{padding:5px 4px;border-bottom:1px solid #789bc536}
-  #leaderboard th:nth-child(n+3),#leaderboard td:nth-child(n+3){text-align:right}
-  #leaderboardStatus{min-height:1.2em;color:var(--dim);font-size:14px}
+  .scores{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+  .scores th,.scores td{padding:5px 4px;border-bottom:1px solid #789bc536}
+  .scores :is(th,td):nth-child(n+3){text-align:right}
+  .leaderboard-status{min-height:1.2em;color:var(--dim);font-size:14px}
   #scoreForm{margin:16px 0}
   #callsign{box-sizing:border-box;height:40px;margin:6px 0 10px;padding:6px 10px;
     background:#080e24;color:var(--ink);border:1px solid #789bc578;border-radius:6px;
@@ -123,8 +130,18 @@
     dialog{width:94vw;padding:20px}#menu header{gap:8px}
   }
   @media(max-height:560px){
-    h1{width:min(62vh,calc((100vh - 202px)*2.25))}#menu{gap:3vh;padding-top:68px}.actions{gap:8px;width:235px}
+    h1{width:min(100%,62vh,calc((100vh - 202px)*2.25))}#menu{gap:3vh;padding-top:68px}.actions{gap:8px;width:min(235px,100%)}
     #startBtn,.actions .secondary{min-height:38px;font-size:12px}
+  }
+  @media(max-width:600px){
+    #menu{padding-inline:10px;gap:10px}
+    #menu.on{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr)}
+    #menuLeaderboard{padding:8px}
+    #menuLeaderboard .scores,#menuLeaderboardStatus{font-size:11px}
+    #menuLeaderboard .scores :is(th,td){padding:4px 2px}
+    .menu-main button{gap:5px;padding-inline:6px;font-size:11px;letter-spacing:1px}
+    .menu-main #startBtn{font-size:12px;letter-spacing:1px}
+    .menu-main button svg{width:14px;height:14px}
   }
   body:not(.gamepad) .padOnly,
   body.gamepad .keyboardOnly{display:none}
@@ -186,40 +203,49 @@
       </svg>
     </button>
   </header>
-  <h1 aria-label="Neon Wars">
-    <svg viewBox="0 0 600 258" aria-hidden="true">
-      <defs>
-        <linearGradient id="ice" x2="0" y2="1"><stop stop-color="white"/><stop offset=".46" stop-color="#ecffff"/><stop offset="1" stop-color="#36dcff"/></linearGradient>
-        <linearGradient id="rose" x2="0" y2="1"><stop stop-color="#fff0ff"/><stop offset=".38" stop-color="#ff8ade"/><stop offset="1" stop-color="#ff1884"/></linearGradient>
-        <path id="n" d="M0 110V0H36L92 65V0H124V110H89L32 44V110Z"/>
-        <g id="top"><use href="#n"/><path d="M134 0H256L248 25H167V42H243V66H167V85H256L248 110H134Z"/>
-          <path fill-rule="evenodd" d="M284 0H372L391 19V91L372 110H284L265 91V19ZM305 27L298 34V76L305 83H351L358 76V34L351 27Z"/>
-          <use href="#n" x="401"/></g>
-        <g id="bottom" fill-rule="evenodd">
-          <path d="M0 0H35L57 68L79 0H109L132 68L153 0H187L146 110H115L94 49L73 110H41Z"/>
-          <path d="M159 110L218 0H259L317 110H280L270 90H205L194 110ZM217 66H258L238 25Z"/>
-          <path d="M321 110V0H432L450 18V57L431 75H422L459 110H414L376 73H355V110ZM355 25V49H410L416 43V31L410 25Z"/>
-          <path d="M464 110V84H554L560 78V69L555 65H482L463 47V18L481 0H596L586 26H501L496 31V38L501 42H575L593 60V92L575 110Z"/>
+  <div class="menu-main">
+    <h1 aria-label="Neon Wars">
+      <svg viewBox="0 0 600 258" aria-hidden="true">
+        <defs>
+          <linearGradient id="ice" x2="0" y2="1"><stop stop-color="white"/><stop offset=".46" stop-color="#ecffff"/><stop offset="1" stop-color="#36dcff"/></linearGradient>
+          <linearGradient id="rose" x2="0" y2="1"><stop stop-color="#fff0ff"/><stop offset=".38" stop-color="#ff8ade"/><stop offset="1" stop-color="#ff1884"/></linearGradient>
+          <path id="n" d="M0 110V0H36L92 65V0H124V110H89L32 44V110Z"/>
+          <g id="top"><use href="#n"/><path d="M134 0H256L248 25H167V42H243V66H167V85H256L248 110H134Z"/>
+            <path fill-rule="evenodd" d="M284 0H372L391 19V91L372 110H284L265 91V19ZM305 27L298 34V76L305 83H351L358 76V34L351 27Z"/>
+            <use href="#n" x="401"/></g>
+          <g id="bottom" fill-rule="evenodd">
+            <path d="M0 0H35L57 68L79 0H109L132 68L153 0H187L146 110H115L94 49L73 110H41Z"/>
+            <path d="M159 110L218 0H259L317 110H280L270 90H205L194 110ZM217 66H258L238 25Z"/>
+            <path d="M321 110V0H432L450 18V57L431 75H422L459 110H414L376 73H355V110ZM355 25V49H410L416 43V31L410 25Z"/>
+            <path d="M464 110V84H554L560 78V69L555 65H482L463 47V18L481 0H596L586 26H501L496 31V38L501 42H575L593 60V92L575 110Z"/>
+          </g>
+        </defs>
+        <g transform="translate(29 5) skewX(-12)" stroke-linejoin="round">
+          <g transform="translate(34 0)" style="filter:drop-shadow(0 0 12px #009cffaa)">
+            <use href="#top" y="6" fill="#1060bb"/><use href="#top" fill="url(#ice)" stroke="#caffff" stroke-width="1.6"/>
+          </g>
+          <g transform="translate(0 127)" style="filter:drop-shadow(0 0 13px #ff0088bb)">
+            <use href="#bottom" y="6" fill="#9f075f"/><use href="#bottom" fill="url(#rose)" stroke="#ffb3ef" stroke-width="1.6"/>
+          </g>
         </g>
-      </defs>
-      <g transform="translate(29 5) skewX(-12)" stroke-linejoin="round">
-        <g transform="translate(34 0)" style="filter:drop-shadow(0 0 12px #009cffaa)">
-          <use href="#top" y="6" fill="#1060bb"/><use href="#top" fill="url(#ice)" stroke="#caffff" stroke-width="1.6"/>
-        </g>
-        <g transform="translate(0 127)" style="filter:drop-shadow(0 0 13px #ff0088bb)">
-          <use href="#bottom" y="6" fill="#9f075f"/><use href="#bottom" fill="url(#rose)" stroke="#ffb3ef" stroke-width="1.6"/>
-        </g>
-      </g>
-    </svg>
-  </h1>
-  <div class="actions">
-    <button id="startBtn"><span class="padOnly padKey" data-key="accept"></span><svg class="keyboardOnly" viewBox="0 0 16 16" fill="currentColor"><path d="M3 1L15 8L3 15Z"/></svg>START GAME</button>
-    <button class="secondary" id="helpBtn"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M8 5H16Q20 5 21 11L22 17Q22 22 16 16H8Q2 22 2 17L3 11Q4 5 8 5ZM6 10H12M9 7V13M15 11H17M18 9H20"/></svg>HOW TO PLAY</button>
-    <button id="settingsBtn" class="secondary" aria-label="Settings">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7H7M13 7H22M2 17H12M18 17H22"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg><span>SETTINGS</span>
-    </button>
-    <button class="secondary" id="leaderboardBtn">GLOBAL LEADERBOARD</button>
+      </svg>
+    </h1>
+    <div class="actions">
+      <button id="startBtn"><span class="padOnly padKey" data-key="accept"></span><svg class="keyboardOnly" viewBox="0 0 16 16" fill="currentColor"><path d="M3 1L15 8L3 15Z"/></svg>START GAME</button>
+      <button class="secondary" id="helpBtn"><svg viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><path d="M8 5H16Q20 5 21 11L22 17Q22 22 16 16H8Q2 22 2 17L3 11Q4 5 8 5ZM6 10H12M9 7V13M15 11H17M18 9H20"/></svg>HOW TO PLAY</button>
+      <button id="settingsBtn" class="secondary" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7H7M13 7H22M2 17H12M18 17H22"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg><span>SETTINGS</span>
+      </button>
+    </div>
   </div>
+  <aside id="menuLeaderboard" aria-labelledby="menuLeaderboardTitle">
+    <h2 id="menuLeaderboardTitle">GLOBAL LEADERBOARD</h2>
+    <p class="leaderboard-status" id="menuLeaderboardStatus" role="status">Loading scores…</p>
+    <table class="scores" id="menuLeaderboardTable" hidden aria-label="Top 10 global scores">
+      <thead><tr><th scope="col">#</th><th scope="col">Callsign</th><th scope="col">Score</th><th scope="col">Wave</th></tr></thead>
+      <tbody id="menuLeaderboardRows"></tbody>
+    </table>
+  </aside>
   <footer>
     <span></span><span>MOVE</span><span>AIM &amp; FIRE</span><span>DASH</span><span>BOMB</span>
     <b>KEYBOARD</b><kbd>WASD</kbd><kbd>MOUSE / ARROWS</kbd><kbd>SPACE</kbd><kbd>Q</kbd>
@@ -269,8 +295,8 @@
 
 <dialog id="leaderboard" aria-labelledby="leaderboardTitle">
   <h2 id="leaderboardTitle">GLOBAL LEADERBOARD</h2>
-  <p id="leaderboardStatus" role="status"></p>
-  <table id="leaderboardTable" hidden aria-label="Top 10 scores">
+  <p class="leaderboard-status" id="leaderboardStatus" role="status"></p>
+  <table class="scores" id="leaderboardTable" hidden aria-label="Top 10 scores">
     <thead><tr><th scope="col">#</th><th scope="col">Callsign</th><th scope="col">Score</th><th scope="col">Wave</th></tr></thead>
     <tbody id="leaderboardRows"></tbody>
   </table>
@@ -576,7 +602,7 @@ function readPad() {
 }
 
 const menuItems = {
-  menu: ['startBtn','helpBtn','settingsBtn','leaderboardBtn','mute'],
+  menu: ['startBtn','helpBtn','settingsBtn','mute'],
   paused: ['resumeBtn','quitBtn','pauseSettings'],
   over: ['againBtn','overLeaderboard','home'],
   settings: ['effects','music','soundToggle','settingsDone'],
@@ -733,6 +759,7 @@ function quitToMenu() {
   state = 'menu'; mix(); ['pause', 'over'].forEach(id => $(id).classList.remove('on'));
   $('menu').classList.add('on'); $('hud').classList.remove('on'); $('pwr').innerHTML = '';
   enemies = []; bullets = []; ebullets = []; spawns = []; gems = []; powers = []; P = null; showMenuBest();
+  refreshMenuLeaderboard();
 }
 function gameOver() {
   state = 'over';
@@ -752,7 +779,7 @@ const leaderboard = $('leaderboard');
 const scoreForm = $('scoreForm');
 const submitScore = $('submitScore');
 
-function showScores(scores, message) {
+function showScores(scores, message, board = 'leaderboard') {
   const rows = scores.map(({ name, score, wave }, index) => {
     const row = document.createElement('tr');
     for (const value of [index + 1, name, score.toLocaleString(), wave]) {
@@ -760,9 +787,9 @@ function showScores(scores, message) {
     }
     return row;
   });
-  $('leaderboardRows').replaceChildren(...rows);
-  $('leaderboardTable').hidden = rows.length === 0;
-  $('leaderboardStatus').textContent = message || (rows.length ? '' : 'No scores yet.');
+  $(board + 'Rows').replaceChildren(...rows);
+  $(board + 'Table').hidden = rows.length === 0;
+  $(board + 'Status').textContent = message || (rows.length ? '' : 'No scores yet.');
 }
 
 async function leaderboardRequest(options) {
@@ -773,6 +800,19 @@ async function leaderboardRequest(options) {
   if (!response.ok) throw new Error('Leaderboard request failed');
   const { scores } = await response.json();
   return scores;
+}
+
+let menuLeaderboardRequest = 0;
+async function refreshMenuLeaderboard() {
+  const request = ++menuLeaderboardRequest;
+  try {
+    const scores = await leaderboardRequest();
+    if (request === menuLeaderboardRequest) showScores(scores, '', 'menuLeaderboard');
+  } catch {
+    if (request === menuLeaderboardRequest) {
+      $('menuLeaderboardStatus').textContent = 'Could not refresh scores.';
+    }
+  }
 }
 
 async function openLeaderboard() {
@@ -831,7 +871,8 @@ scoreForm.addEventListener('submit', async event => {
   }
 });
 
-$('leaderboardBtn').onclick = $('overLeaderboard').onclick = openLeaderboard;
+$('overLeaderboard').onclick = openLeaderboard;
+refreshMenuLeaderboard();
 
 function showMenuBest() { $('menuBest').textContent = best.toLocaleString(); }
 showMenuBest();
