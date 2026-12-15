@@ -444,7 +444,7 @@ let best = +store.get('neondrift_best', 0) || 0;
 /* ---------- audio ---------- */
 let AC = null, master = null, noiseBuf = null, sfxBudget = 0;
 let muted = store.get('neondrift_muted', '0') === '1';
-let effectsBus, musicBus, nextBar=0, bar=0;
+let effectsBus, musicBus;
 const levels={effects:75,music:45};
 function mix(){
   $('mute').setAttribute('aria-pressed',String(muted));
@@ -470,7 +470,7 @@ for(const key of Object.keys(levels)){
 }
 document.addEventListener('visibilitychange',mix);
 
-// Slow crossfades between open voicings in D minor.
+// Open voicings in D minor.
 const chords=[
   [38,57,62,65,69,76],[34,53,60,62,69,74],[41,53,60,64,69,72],[36,55,60,62,67,76],
   [38,53,57,64,69,74],[31,55,58,62,69,77],[34,53,57,62,65,72],[36,55,60,64,67,74]
@@ -482,27 +482,152 @@ function voice(note,t,attack,release,level,pan,detune=0,type='sine'){
   env.gain.setValueAtTime(0,t);
   env.gain.linearRampToValueAtTime(level,t+attack);
   env.gain.setTargetAtTime(0,t+attack,release/5);
-  osc.connect(env).connect(pos).connect(musicBus);
+  osc.connect(env).connect(pos).connect(scoreBus);
   osc.start(t);osc.stop(t+attack+release);
 }
-function scoreMusic(){
-  if(!AC||AC.state!=='running'||document.hidden||nextBar>AC.currentTime+.35)return;
-  nextBar=Math.max(nextBar,AC.currentTime+.04);
-  const t=nextBar, chord=chords[bar%8], phase=Math.floor(bar/4)%4;
-  voice(chord[0],t,1.8,9,.13,0);
-  for(let i=1;i<=4;i++){
-    const pan=Math.sin(bar*.7+i)*.68;
-    voice(chord[i],t+i*.09,2.6,9,.055,pan,-4);
-    voice(chord[i],t+i*.12,3,8,.026,-pan,5,'triangle');
+// Shared percussion, routed through the music slider and the current score fade.
+function drum(t,pitch,level,length){
+  const osc=AC.createOscillator(), env=AC.createGain();
+  osc.frequency.setValueAtTime(pitch*3,t);
+  osc.frequency.exponentialRampToValueAtTime(pitch,t+.055);
+  osc.frequency.exponentialRampToValueAtTime(pitch*.8,t+length);
+  env.gain.setValueAtTime(0,t);
+  env.gain.linearRampToValueAtTime(level,t+.004);
+  env.gain.exponentialRampToValueAtTime(.0001,t+length);
+  osc.connect(env).connect(scoreBus);
+  osc.start(t);osc.stop(t+length);
+}
+function hiss(t,hz,level,length,attack=.003){
+  const src=AC.createBufferSource(), filter=AC.createBiquadFilter(), env=AC.createGain();
+  src.buffer=noiseBuf;
+  src.loop=true;
+  filter.type='bandpass';
+  filter.frequency.value=hz;
+  env.gain.setValueAtTime(0,t);
+  env.gain.linearRampToValueAtTime(level,t+attack);
+  env.gain.exponentialRampToValueAtTime(.0001,t+length);
+  src.connect(filter).connect(env).connect(scoreBus);
+  src.start(t);src.stop(t+length);
+}
+
+// Glassy, syncopated lead over a straight 108 BPM groove. Zeros are rests.
+const hooks=[
+  [69,0,74,76,0,77,76,0], [74,0,69,0,0,65,69,72],
+  [69,0,72,76,0,77,0,81], [79,0,0,76,0,72,67,0],
+  [69,0,74,76,0,81,77,0], [79,0,74,0,70,0,69,65],
+  [65,0,69,72,0,74,77,0], [76,0,72,0,67,0,69,0]
+];
+function normalStep(t,index,i,build){
+  const chord=chords[index%8], root=chord[0];
+  if(i===0){
+    for(let j=1;j<=4;j++)voice(chord[j],t,.36,3.7,.067,j%2?.6:-.6,j%2?-5:5,'triangle');
   }
-  const pattern=[[4,3],[3,5,4],[5,4,3,4],[3]][phase];
-  pattern.forEach((idx,i)=>{
-    const beat=t+.75+1.5*i, n=chord[idx]+(bar%3===2?12:0);
-    voice(n,beat,.08,3,.038,.42);
-    voice(n,beat+.56,.12,3,.015,-.55);
-  });
-  if(phase===2)for(let i=0;i<8;i++)voice(chord[0]+12,t+i*.75,.1,1.1,.036,0);
-  bar++;nextBar+=6;
+  if(i%2===0){
+    const n=hooks[index%8][i/2];
+    if(n){
+      voice(n,t,.012,1.1,.125,-.18,0,'triangle');
+      voice(n+12,t,.006,.4,.036,.24);
+      voice(n,t+5/12,.015,.76,.045,.65);
+    }
+  }
+  if(i===0||i===6||i===8||i===14)
+    voice(root+(i===6||i===14?12:0),t,.014,i%8===0?1.6:.56,.19,0,0,'triangle');
+  if(build>=1){
+    if(i%4===0)drum(t,58,.29,.43);
+    if(i%4===2)hiss(t,7200,.087,.14);
+  }
+  if(build>=2){
+    if(i%8===4){drum(t,177,.14,.22);hiss(t,2100,.21,.29);}
+    if(i%2===1)voice(chord[[1,2,3,4,5,4,3,2][(i-1)/2]],t,.008,.43,.09,i%4===1?.55:-.55,0,'triangle');
+  }
+  if(build>=3){
+    if(i%2===0)voice(root+12,t,.01,.32,.095,0,0,'triangle');
+    if(i%2===1)hiss(t,5500,.064,.08);
+    if(i>=12)drum(t,115+(i-12)*18,.12,.24);
+  }
+  if(build===4)hiss(t,2400,.16,.19);
+}
+
+// Detuned saws through a moving low-pass filter give the horns a brassy attack.
+function horn(t,n,length,level,pan){
+  const filter=AC.createBiquadFilter(), env=AC.createGain(), pos=AC.createStereoPanner();
+  filter.frequency.setValueAtTime(340,t);
+  filter.frequency.exponentialRampToValueAtTime(1850,t+.07);
+  filter.frequency.exponentialRampToValueAtTime(420,t+length);
+  env.gain.setValueAtTime(0,t);
+  env.gain.linearRampToValueAtTime(level,t+.055);
+  env.gain.linearRampToValueAtTime(level*.6,t+length*.68);
+  env.gain.exponentialRampToValueAtTime(.0001,t+length);
+  pos.pan.value=pan;
+  filter.connect(env).connect(pos).connect(scoreBus);
+  for(const cents of [-9,9]){
+    const osc=AC.createOscillator();
+    osc.type='sawtooth';
+    osc.frequency.value=440*2**((n-69)/12);
+    osc.detune.setValueAtTime(cents-55,t);
+    osc.detune.linearRampToValueAtTime(cents,t+.065);
+    osc.connect(filter);osc.start(t);osc.stop(t+length);
+  }
+}
+
+// 144 BPM triplets, a descending brass call and a half-time drum line.
+const bossRoots=[38,39,38,33,38,39,34,33];
+const bossCalls=[62,63,62,57,69,70,65,61];
+function bossStep(t,index,i){
+  const root=bossRoots[index%8], call=bossCalls[index%8];
+  if(i===0){
+    voice(root-12,t,.025,2.7,.24,0);
+    horn(t,root,1.45,.125,-.22);
+    horn(t,call,index%2?.67:1.38,.089,.3);
+    if(index%4===0)hiss(t,3300,.24,1.55);
+  }
+  if(index%2 && (i===5||i===9))horn(t,call+(i===5?7:0),.41,.096,.12);
+  if(i===0||i===5||i===6||i===9){
+    drum(t,i===0?54:84,i===0?.44:.3,.73);
+    drum(t,149,.18,.36);
+    hiss(t,860,.23,.38);
+  }
+  if(i===6)hiss(t,2450,.3,.61);
+  if(index%4===3&&i>=9)drum(t,170-i*6,.28,.48);
+  const n=root+[12,19,12,24,19,12,12,19,24,19,12,19][i];
+  voice(n,t,.012,.29,i%3===0?.155:.095,i%2?.48:-.48,0,'triangle');
+}
+
+let scoreBus, bossScore=false, nextPulse=0, pulse=0, intensity=-1;
+function changeScore(boss,now){
+  if(scoreBus){
+    const outgoing=scoreBus;
+    outgoing.gain.setTargetAtTime(0,now,.07);
+    setTimeout(()=>outgoing.disconnect(),800);
+  }
+  scoreBus=AC.createGain();
+  scoreBus.connect(musicBus);
+  bossScore=boss;
+  pulse=0;
+  nextPulse=now+.025;
+  intensity=-1;
+}
+function scoreMusic(){
+  if(!AC||AC.state!=='running'||document.hidden)return;
+  const now=AC.currentTime;
+  const playing=state==='play'||state==='paused';
+  const boss=playing&&wave>0&&wave%5===0&&!waveCleared;
+  if(!scoreBus||boss!==bossScore)changeScore(boss,now);
+  const stage=playing&&wave%5 ? wave%5-1 : 0;
+  const build=stage===3&&waveCleared?4:stage;
+  if(build!==intensity){
+    intensity=build;
+    scoreBus.gain.setTargetAtTime(1+.07*build,now,.55);
+    if(build===4)hiss(now+.02,3800,.26,2.2,2);
+  }
+  // Both grids use the same step duration, with different accents and meters.
+  if(nextPulse<now)nextPulse=now+.025;
+  while(nextPulse<now+.15){
+    if(boss)bossStep(nextPulse,Math.floor(pulse/12),pulse%12);
+    else normalStep(nextPulse,Math.floor(pulse/16),pulse%16,build);
+    pulse++;
+    nextPulse+=60/(108*4);
+  }
 }
 function initAudio() {
   if (!AC) {
