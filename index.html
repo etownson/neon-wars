@@ -106,6 +106,17 @@
   dialog .controls{font-size:14px;gap:10px 14px;margin-bottom:12px}
   dialog .hint{color:#bdc7dc;margin-bottom:20px}
   #pause .secondary,#over .secondary{display:flex;margin:16px auto 0}
+  #leaderboard{max-height:90dvh;overflow:auto}
+  #leaderboard h2{margin-bottom:14px}
+  #leaderboard table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+  #leaderboard th,#leaderboard td{padding:5px 4px;border-bottom:1px solid #789bc536}
+  #leaderboard th:nth-child(n+3),#leaderboard td:nth-child(n+3){text-align:right}
+  #leaderboardStatus{min-height:1.2em;color:var(--dim);font-size:14px}
+  #scoreForm{margin:16px 0}
+  #callsign{box-sizing:border-box;height:40px;margin:6px 0 10px;padding:6px 10px;
+    background:#080e24;color:var(--ink);border:1px solid #789bc578;border-radius:6px;
+    font:inherit;cursor:text;user-select:text;-webkit-user-select:text}
+  #over .secondary{display:inline-flex;margin:10px 4px 0}
   @media(pointer:coarse){.controls.mob{display:grid}}
   @media(max-width:740px),(max-height:560px){
 
@@ -207,6 +218,7 @@
     <button id="settingsBtn" class="secondary" aria-label="Settings">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7H7M13 7H22M2 17H12M18 17H22"/><circle cx="10" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></svg><span>SETTINGS</span>
     </button>
+    <button class="secondary" id="leaderboardBtn">GLOBAL LEADERBOARD</button>
   </div>
   <footer>
     <span></span><span>MOVE</span><span>AIM &amp; FIRE</span><span>DASH</span><span>BOMB</span>
@@ -255,6 +267,22 @@
     <form method="dialog"><button id="helpBack">BACK</button></form>
 </dialog>
 
+<dialog id="leaderboard" aria-labelledby="leaderboardTitle">
+  <h2 id="leaderboardTitle">GLOBAL LEADERBOARD</h2>
+  <p id="leaderboardStatus" role="status"></p>
+  <table id="leaderboardTable" hidden aria-label="Top 10 scores">
+    <thead><tr><th scope="col">#</th><th scope="col">Callsign</th><th scope="col">Score</th><th scope="col">Wave</th></tr></thead>
+    <tbody id="leaderboardRows"></tbody>
+  </table>
+  <form id="scoreForm" hidden>
+    <label for="callsign">Callsign</label>
+    <input id="callsign" type="text" required maxlength="16" pattern="[A-Za-z0-9][A-Za-z0-9 _\-]{0,15}" autocomplete="nickname" aria-describedby="callsignHint">
+    <p id="callsignHint" class="hint">Up to 16 letters, numbers, spaces, underscores or hyphens. Start with a letter or number.</p>
+    <button id="submitScore">POST SCORE</button>
+  </form>
+  <form method="dialog"><button id="leaderboardBack" autofocus>BACK</button></form>
+</dialog>
+
 <div class="screen" id="pause">
   <div class="card">
     <h2>PAUSED</h2>
@@ -271,7 +299,7 @@
     <div class="stat" id="overScore">0</div>
     <div class="newbest" id="overBest"></div>
     <button id="againBtn">PLAY AGAIN</button>
-    <div class="hint"><span class="keyboardOnly">Enter to restart</span><span class="padOnly"><span class="padKey" data-key="accept"></span> to select · <span class="padKey" data-key="back"></span> for main menu</span></div><button class="secondary" id="home">MAIN MENU</button>
+    <div class="hint"><span class="keyboardOnly">Enter to restart</span><span class="padOnly"><span class="padKey" data-key="accept"></span> to select · <span class="padKey" data-key="back"></span> for main menu</span></div><button class="secondary" id="overLeaderboard">LEADERBOARD</button><button class="secondary" id="home">MAIN MENU</button>
   </div>
 </div>
 
@@ -449,7 +477,7 @@ const sticks = { L: { id: null, ox: 0, oy: 0, x: 0, y: 0 }, R: { id: null, ox: 0
 
 window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
-  if($('settings').open||$('help').open)return;
+  if($('settings').open||$('help').open||$('leaderboard').open)return;
   if(e.target.tagName==='BUTTON' && (k==='enter'||k===' '))return;
   if (['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k)) e.preventDefault();
   if (e.repeat) return;
@@ -548,11 +576,12 @@ function readPad() {
 }
 
 const menuItems = {
-  menu: ['startBtn','helpBtn','settingsBtn','mute'],
+  menu: ['startBtn','helpBtn','settingsBtn','leaderboardBtn','mute'],
   paused: ['resumeBtn','quitBtn','pauseSettings'],
-  over: ['againBtn','home'],
+  over: ['againBtn','overLeaderboard','home'],
   settings: ['effects','music','soundToggle','settingsDone'],
-  help: ['helpBack']
+  help: ['helpBack'],
+  leaderboard: ['callsign','submitScore','leaderboardBack']
 };
 let lastMenuDirection = '', repeatMenuAt = 0;
 function clearPadPrompts() {
@@ -565,8 +594,8 @@ window.addEventListener('pointermove', event => {
 window.addEventListener('keydown', clearPadPrompts);
 
 function navigateMenu(pad, pressed, edge) {
-  const screen = $('settings').open ? 'settings' : $('help').open ? 'help' : state;
-  const ids = menuItems[screen];
+  const screen = $('settings').open ? 'settings' : $('help').open ? 'help' : $('leaderboard').open ? 'leaderboard' : state;
+  const ids = menuItems[screen]?.filter(id => !$(id).closest('[hidden]') && !$(id).disabled);
   if (!ids) return;
   const x = pad.axes[0] || 0, y = pad.axes[1] || 0;
   const direction = pressed(12) ? 'up' : pressed(13) ? 'down'
@@ -587,7 +616,7 @@ function navigateMenu(pad, pressed, edge) {
     $(ids[index]).focus();
   }
   if (edge(1) || edge(9)) {
-    if (screen === 'settings' || screen === 'help') $(screen).close();
+    if (screen === 'settings' || screen === 'help' || screen === 'leaderboard') $(screen).close();
     else if (screen === 'paused') togglePause();
     else if (screen === 'over' && edge(1)) quitToMenu();
     else if (edge(9)) startGame();
@@ -707,6 +736,9 @@ function quitToMenu() {
 }
 function gameOver() {
   state = 'over';
+  finishedRun = score > 0 && window.crypto?.randomUUID
+    ? { score, wave, runId: window.crypto.randomUUID() }
+    : null;
   const isBest = score > best;
   if (isBest) { best = score; store.set('neondrift_best', String(best)); }
   $('overScore').textContent = score.toLocaleString();
@@ -714,6 +746,93 @@ function gameOver() {
   $('overBest').textContent = isBest && score > 0 ? '★ NEW BEST ★' : 'best ' + best.toLocaleString();
   $('over').classList.add('on'); $('pwr').innerHTML = '';
 }
+let finishedRun = null;
+let leaderboardView = null;
+const leaderboard = $('leaderboard');
+const scoreForm = $('scoreForm');
+const submitScore = $('submitScore');
+
+function showScores(scores, message) {
+  const rows = scores.map(({ name, score, wave }, index) => {
+    const row = document.createElement('tr');
+    for (const value of [index + 1, name, score.toLocaleString(), wave]) {
+      row.insertCell().textContent = value;
+    }
+    return row;
+  });
+  $('leaderboardRows').replaceChildren(...rows);
+  $('leaderboardTable').hidden = rows.length === 0;
+  $('leaderboardStatus').textContent = message || (rows.length ? '' : 'No scores yet.');
+}
+
+async function leaderboardRequest(options) {
+  const response = await fetch('https://neon-wars.arturopius.workers.dev/api/leaderboard', {
+    ...options,
+    signal: AbortSignal.timeout(8000)
+  });
+  if (!response.ok) throw new Error('Leaderboard request failed');
+  const { scores } = await response.json();
+  return scores;
+}
+
+async function openLeaderboard() {
+  const run = state === 'over' ? finishedRun : null;
+  const view = { run };
+  leaderboardView = view;
+  scoreForm.hidden = !run || !!run.posted;
+  submitScore.disabled = true;
+  $('callsign').value = run?.name ?? store.get('neondrift_callsign', '');
+  $('callsign').readOnly = !!run?.name;
+  showScores([], 'Loading scores…');
+  leaderboard.showModal();
+
+  try {
+    const scores = await leaderboardRequest();
+    if (leaderboardView === view && leaderboard.open) {
+      if (!view.postedHere) showScores(scores, run?.posted ? 'Score posted.' : '');
+    }
+  } catch {
+    if (leaderboardView === view && leaderboard.open && !view.postedHere) showScores([], 'Leaderboard unavailable.');
+  } finally {
+    if (leaderboardView === view) submitScore.disabled = false;
+  }
+}
+
+scoreForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const view = leaderboardView;
+  const run = view?.run;
+  if (!run || run.posted || submitScore.disabled) return;
+  const callsign = $('callsign');
+  run.name = callsign.value.trim();
+  callsign.readOnly = true;
+  submitScore.disabled = true;
+  $('leaderboardStatus').textContent = 'Posting score…';
+  try {
+    const scores = await leaderboardRequest({
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(run)
+    });
+    run.posted = true;
+    store.set('neondrift_callsign', run.name);
+    if (leaderboardView?.run === run && leaderboard.open) {
+      leaderboardView.postedHere = true;
+      $('leaderboardBack').focus();
+      scoreForm.hidden = true;
+      showScores(scores, 'Score posted.');
+    }
+  } catch {
+    if (leaderboardView === view && leaderboard.open) {
+      $('leaderboardStatus').textContent = 'Could not post score. Try again.';
+    }
+  } finally {
+    if (leaderboardView === view) submitScore.disabled = false;
+  }
+});
+
+$('leaderboardBtn').onclick = $('overLeaderboard').onclick = openLeaderboard;
+
 function showMenuBest() { $('menuBest').textContent = best.toLocaleString(); }
 showMenuBest();
 mix();

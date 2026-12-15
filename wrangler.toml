@@ -1,0 +1,8 @@
+name = "neon-wars"
+main = "worker.mjs"
+compatibility_date = "2026-12-15"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "neon-wars-leaderboard"
+database_id = "090d0cf9-a4ab-46dc-b8e5-82bdbe501048"
