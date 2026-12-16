@@ -1,4 +1,4 @@
-const gameOrigin = "https://etownson.github.io";
+const gameOrigin = "https://neon-wars.lamest.games";
 
 const ranking = `
   SELECT name, score, wave
