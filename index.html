@@ -973,6 +973,7 @@ function gameOver() {
   $('overWave').textContent = 'reached wave ' + wave;
   $('overBest').textContent = isBest && score > 0 ? '★ NEW BEST ★' : 'best ' + best.toLocaleString();
   $('over').classList.add('on'); $('pwr').innerHTML = '';
+  if (finishedRun) openLeaderboard(true);
 }
 let finishedRun = null;
 let leaderboardView = null;
@@ -1027,14 +1028,34 @@ async function refreshMenuLeaderboard() {
   }
 }
 
-async function openLeaderboard() {
+async function openLeaderboard(automatic = false) {
   const run = state === 'over' ? finishedRun : null;
   const view = { run };
   leaderboardView = view;
+  let scores;
+  if (automatic) {
+    try {
+      scores = await leaderboardRequest();
+    } catch {
+      return; // The player can still open the leaderboard manually.
+    }
+    if (leaderboardView !== view || state !== 'over' || finishedRun !== run) return;
+    // Earlier submissions win ties on both score and wave.
+    const cutoff = scores[9];
+    if (cutoff && (run.score < cutoff.score ||
+        (run.score === cutoff.score && run.wave <= cutoff.wave))) return;
+  }
   scoreForm.hidden = !run || !!run.posted;
-  submitScore.disabled = true;
+  submitScore.disabled = !automatic;
   $('callsign').value = run?.name ?? store.get('neondrift_callsign', '');
   $('callsign').readOnly = !!run?.name;
+  if (automatic) {
+    showScores(scores, `You made the top 10 with ${run.score.toLocaleString()} points! Enter your callsign to post your score.`);
+    leaderboard.showModal();
+    $('callsign').focus();
+    $('callsign').select();
+    return;
+  }
   showScores([], 'Loading scores…');
   leaderboard.showModal();
 
@@ -1083,7 +1104,7 @@ scoreForm.addEventListener('submit', async event => {
   }
 });
 
-$('overLeaderboard').onclick = openLeaderboard;
+$('overLeaderboard').onclick = () => openLeaderboard();
 refreshMenuLeaderboard();
 
 function showMenuBest() { $('menuBest').textContent = best.toLocaleString(); }
